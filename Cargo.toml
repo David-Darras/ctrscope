@@ -1,0 +1,11 @@
+[package]
+name = "ctrscope"
+version = "0.1.0"
+edition = "2021"
+description = "Turns a 3DS CIA into memory-mapped images and IDAPython scripts for the main code and every CRO module"
+license = "MIT"
+
+[dependencies]
+
+[profile.release]
+opt-level = 3
