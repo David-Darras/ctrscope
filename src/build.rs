@@ -1,6 +1,6 @@
 //! The whole conversion: CIA in, output folder out.
 
-use crate::align_up;
+use crate::{align_up, boot, syscalls};
 use crate::analysis::{self, View};
 use crate::cia;
 use crate::cro::{Cro, Exports, Kind, Seg};
@@ -193,6 +193,8 @@ pub fn run(o: &Options) -> Result<Report, String> {
     // Main program.
     let (mut main, static_exports, heap, text_range) = main_module(&ncch, &code, crs.as_ref())?;
     analyse(&mut main, &[text_range], &HashSet::new());
+    let boot_named = boot::name_start_up(&mut main);
+    let (svc_stubs, svc_named, svc_cmt) = syscalls::name_system_calls(&mut main);
     let ida_dir = out.join("ida");
     main.write(&ida_dir, true).map_err(io)?;
     let mut written = vec!["main".to_string()];
@@ -260,6 +262,7 @@ pub fn run(o: &Options) -> Result<Report, String> {
     let title = format!("{} ({}, version {})", game::label(cia.title_id), ncch.product_code, ncch.version);
     let mut text = String::new();
     let _ = writeln!(text, "{}", title);
+    let _ = writeln!(text, "start-up: {} names; system calls: {} stubs named, {} request functions named, {} with candidates only", boot_named, svc_stubs, svc_named, svc_cmt);
     let _ = writeln!(text, "title id 0x{:016X}, code 0x{:X} bytes, modules from 0x{:X} to 0x{:X}", cia.title_id, code.len(), heap, cursor);
     let _ = writeln!(text, "{:<34} {:>9} {:>7} {:>7} {:>7} {:>8} {:>8}", "module", "base", "names", "funcs", "vtables", "imp ok", "imp open");
     for m in &modules {

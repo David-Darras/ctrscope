@@ -6,13 +6,16 @@
 
 pub mod analysis;
 pub mod blz;
+pub mod boot;
 pub mod build;
 pub mod cia;
 pub mod cro;
+pub mod ctru_table;
 pub mod game;
 pub mod ida;
 pub mod ncch;
 pub mod romfs;
+pub mod syscalls;
 
 /// Little-endian `u32` at `off`, or an error naming `what` when out of range.
 pub fn rd32(d: &[u8], off: usize, what: &str) -> Result<u32, String> {
